@@ -23,11 +23,13 @@ class MyApp extends StatelessWidget {
 
 class Kos {
   const Kos({
+    required this.id,
     required this.name,
     required this.location,
     required this.pricePerMonth,
   });
 
+  final String id;
   final String name;
   final String location;
   final int pricePerMonth;
@@ -42,35 +44,42 @@ class KosFinderPage extends StatefulWidget {
 
 class _KosFinderPageState extends State<KosFinderPage> {
   final TextEditingController _searchController = TextEditingController();
-  final Set<String> _favoriteNames = {};
+  final Set<String> _favoriteIds = {};
+  String _searchQuery = '';
 
   static const List<Kos> kosList = [
     Kos(
+      id: 'melati',
       name: 'Kos Melati',
       location: 'Jl. Melati No. 10, Singaraja',
       pricePerMonth: 850000,
     ),
     Kos(
+      id: 'mawar',
       name: 'Kos Mawar',
       location: 'Jl. Mawar No. 24, Banyuning',
       pricePerMonth: 950000,
     ),
     Kos(
+      id: 'anggrek',
       name: 'Kos Anggrek',
       location: 'Jl. Anggrek No. 8, Astina',
       pricePerMonth: 1100000,
     ),
     Kos(
+      id: 'dahlia',
       name: 'Kos Dahlia',
       location: 'Jl. Dahlia No. 15, Sukasada',
       pricePerMonth: 1200000,
     ),
     Kos(
+      id: 'cemara',
       name: 'Kos Cemara',
       location: 'Jl. Cemara No. 5, Lovina',
       pricePerMonth: 750000,
     ),
     Kos(
+      id: 'kenanga',
       name: 'Kos Kenanga',
       location: 'Jl. Kenanga No. 18, Kaliuntu',
       pricePerMonth: 1000000,
@@ -78,7 +87,7 @@ class _KosFinderPageState extends State<KosFinderPage> {
   ];
 
   List<Kos> get _filteredKos {
-    final query = _searchController.text.trim().toLowerCase();
+    final query = _searchQuery.trim().toLowerCase();
     if (query.isEmpty) {
       return kosList;
     }
@@ -89,15 +98,17 @@ class _KosFinderPageState extends State<KosFinderPage> {
   }
 
   void _updateSearch(String query) {
-    setState(() {});
+    setState(() {
+      _searchQuery = query;
+    });
   }
 
-  void _toggleFavorite(String kosName) {
+  void _toggleFavorite(String kosId) {
     setState(() {
-      if (_favoriteNames.contains(kosName)) {
-        _favoriteNames.remove(kosName);
+      if (_favoriteIds.contains(kosId)) {
+        _favoriteIds.remove(kosId);
       } else {
-        _favoriteNames.add(kosName);
+        _favoriteIds.add(kosId);
       }
     });
   }
@@ -126,7 +137,7 @@ class _KosFinderPageState extends State<KosFinderPage> {
                 labelText: 'Cari nama kos',
                 hintText: 'Contoh: Kos Melati',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isEmpty
+                suffixIcon: _searchQuery.isEmpty
                     ? null
                     : IconButton(
                         tooltip: 'Hapus pencarian',
@@ -167,12 +178,12 @@ class _KosFinderPageState extends State<KosFinderPage> {
                     itemCount: filteredKos.length,
                     itemBuilder: (context, index) {
                       final kos = filteredKos[index];
-                      final isFavorite = _favoriteNames.contains(kos.name);
+                      final isFavorite = _favoriteIds.contains(kos.id);
 
                       return KosCard(
                         kos: kos,
                         isFavorite: isFavorite,
-                        onFavoritePressed: () => _toggleFavorite(kos.name),
+                        onFavoritePressed: () => _toggleFavorite(kos.id),
                       );
                     },
                   ),
